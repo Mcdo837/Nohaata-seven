@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nohaata Seven — Founder & CTO, PayChangu</title>
+<link rel="icon" href="hasta.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #0e1118;
+    --surface2: #141720;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00e5a0;
+    --accent2: #7b5cf6;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --card-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.08s ease, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s;
+    opacity: 0.5;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s, backdrop-filter 0.3s;
+  }
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(8,10,15,0.85);
+    backdrop-filter: blur(16px);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: none;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+    gap: 40px;
+  }
+
+  /* Animated grid bg */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 60% 50%, black 30%, transparent 80%);
+  }
+
+  /* Glowing orb */
+  .hero-glow {
+    position: absolute;
+    right: -10%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, rgba(123,92,246,0.05) 40%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: translateY(-50%) scale(1); opacity: 1; }
+    50% { transform: translateY(-50%) scale(1.07); opacity: 0.75; }
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px; height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(3.2rem, 6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 440px;
+    margin-bottom: 44px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: none;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0,229,160,0.3);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: border-color 0.2s, color 0.2s;
+    cursor: none;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+
+  /* Hero visual panel */
+  .hero-visual {
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    animation: fadeIn 1s 1s forwards;
+  }
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+  }
+  .card-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  .hero-tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,229,160,0.2);
+    padding: 5px 12px;
+    background: rgba(0,229,160,0.04);
+  }
+
+  /* Ticker */
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+    background: var(--surface);
+  }
+  .ticker {
+    display: flex;
+    gap: 0;
+    white-space: nowrap;
+    animation: ticker 28s linear infinite;
+  }
+  .ticker-item {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 40px;
+    flex-shrink: 0;
+  }
+  .ticker-item span { color: var(--accent); margin-right: 12px; }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* SECTION BASE */
+  section { padding: 100px 48px; }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 60px;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h2 em { font-style: italic; color: var(--accent); }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 60px;
+  }
+  .about-text p {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .about-text p strong { color: var(--text); font-weight: 400; }
+  .about-facts { display: flex; flex-direction: column; gap: 0; }
+  .fact-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 20px;
+  }
+  .fact-row:first-child { border-top: 1px solid var(--border); }
+  .fact-key {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .fact-val {
+    font-size: 0.85rem;
+    color: var(--text);
+    text-align: right;
+  }
+  .fact-val a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .fact-val a:hover { text-decoration: underline; }
+
+  /* VENTURES */
+  .ventures { background: var(--surface); }
+  .ventures-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+    background: var(--border);
+  }
+  .venture-card {
+    background: var(--surface);
+    padding: 44px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .venture-card:hover { background: var(--surface2); }
+  .venture-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .venture-card:nth-child(1)::before { background: var(--accent); }
+  .venture-card:nth-child(2)::before { background: var(--accent2); }
+  .venture-card:nth-child(3)::before { background: #f59e0b; }
+  .venture-card:hover::before { transform: scaleX(1); }
+
+  .venture-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+  .venture-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .venture-card:nth-child(1) .venture-name { color: var(--accent); }
+  .venture-card:nth-child(2) .venture-name { color: #a78bfa; }
+  .venture-card:nth-child(3) .venture-name { color: #fbbf24; }
+  .venture-desc {
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+  .venture-link {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: gap 0.2s;
+    cursor: none;
+  }
+  .venture-card:nth-child(1) .venture-link { color: var(--accent); }
+  .venture-card:nth-child(2) .venture-link { color: #a78bfa; }
+  .venture-card:nth-child(3) .venture-link { color: #fbbf24; }
+  .venture-link:hover { gap: 14px; }
+
+  /* MILESTONES */
+  .milestones-inner {
+    max-width: 720px;
+    margin: 60px auto 0;
+  }
+  .milestone {
+    display: grid;
+    grid-template-columns: 80px 1px 1fr;
+    gap: 0 32px;
+    align-items: start;
+    padding-bottom: 48px;
+    position: relative;
+  }
+  .milestone:last-child { padding-bottom: 0; }
+  .milestone-year {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    padding-top: 4px;
+  }
+  .milestone-line {
+    background: var(--border);
+    position: relative;
+  }
+  .milestone-line::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .milestone-body { padding-top: 0; }
+  .milestone-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .milestone-text {
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  /* MUSIC */
+  .music { background: var(--surface); }
+  .music-inner {
+    margin-top: 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .music-text p {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .music-text p strong { color: var(--text); font-weight: 400; }
+  .music-tracks { display: flex; flex-direction: column; gap: 2px; }
+  .track {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    transition: border-color 0.2s;
+    cursor: none;
+  }
+  .track:hover { border-color: rgba(0,229,160,0.3); }
+  .track-info { }
+  .track-title { font-size: 0.85rem; color: var(--text); margin-bottom: 4px; }
+  .track-sub { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .track-play {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .track:hover .track-play {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.08);
+  }
+  .track-play svg { fill: var(--muted); transition: fill 0.2s; }
+  .track:hover .track-play svg { fill: var(--accent); }
+
+  /* CONNECT */
+  .connect-inner {
+    margin-top: 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    background: var(--border);
+  }
+  .connect-card {
+    background: var(--surface);
+    padding: 36px 28px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: background 0.2s;
+    cursor: none;
+  }
+  .connect-card:hover { background: var(--surface2); }
+  .connect-icon {
+    width: 42px; height: 42px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .connect-platform {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .connect-handle {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .connect-arrow {
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-top: auto;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    section { padding: 70px 24px; }
+    .hero { grid-template-columns: 1fr; padding: 120px 24px 60px; gap: 48px; }
+    .hero-glow { display: none; }
+    h1 { font-size: 2.8rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .ventures-grid { grid-template-columns: 1fr; }
+    .music-inner { grid-template-columns: 1fr; }
+    .connect-inner { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="#"><span>Nohaata</span> Seven</a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#ventures">Ventures</a>
+    <a href="#milestones">Journey</a>
+    <a href="#music">Music</a>
+    <a href="#connect">Connect</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Lilongwe, Malawi — est. 2021</div>
+    <h1>Building <em>Africa's</em><br>Payment Rails</h1>
+    <p class="hero-desc">
+      Founder & CTO of PayChangu — Malawi's leading fintech platform. Powering thousands of businesses with seamless mobile money, bank transfers, and card payments through a single API.
+    </p>
+    <div class="hero-ctas">
+      <a href="https://paychangu.com" target="_blank" class="btn-primary">
+        Visit PayChangu
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#about" class="btn-ghost">Learn More</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-card">
+      <p class="card-label">// PayChangu at a glance</p>
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="stat-num">4<span>K+</span></div>
+          <div class="stat-label">Active Merchants</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span>#</span>1</div>
+          <div class="stat-label">Fintech in Malawi</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">2021</div>
+          <div class="stat-label">Founded</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span>∞</span></div>
+          <div class="stat-label">Vision</div>
+        </div>
+      </div>
+      <hr class="divider" />
+      <div class="hero-tag-row">
+        <span class="tag">Airtel Money</span>
+        <span class="tag">TNM Mpamba</span>
+        <span class="tag">Visa / Mastercard</span>
+        <span class="tag">Bank Transfer API</span>
+        <span class="tag">PSP Licensed</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-glow"></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item"><span>✦</span> Founder & CTO at PayChangu</span>
+    <span class="ticker-item"><span>✦</span> Co-founder of ChanguFood</span>
+    <span class="ticker-item"><span>✦</span> Creator of Ulinzinga</span>
+    <span class="ticker-item"><span>✦</span> Malawian Rapper — Hatsa Vii</span>
+    <span class="ticker-item"><span>✦</span> PSP Licensed by Reserve Bank of Malawi</span>
+    <span class="ticker-item"><span>✦</span> First Instant Bank Transfer API in Malawi</span>
+    <span class="ticker-item"><span>✦</span> 4,000+ Active Merchants</span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item"><span>✦</span> Founder & CTO at PayChangu</span>
+    <span class="ticker-item"><span>✦</span> Co-founder of ChanguFood</span>
+    <span class="ticker-item"><span>✦</span> Creator of Ulinzinga</span>
+    <span class="ticker-item"><span>✦</span> Malawian Rapper — Hatsa Vii</span>
+    <span class="ticker-item"><span>✦</span> PSP Licensed by Reserve Bank of Malawi</span>
+    <span class="ticker-item"><span>✦</span> First Instant Bank Transfer API in Malawi</span>
+    <span class="ticker-item"><span>✦</span> 4,000+ Active Merchants</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About</div>
+  <h2>The man building <em>digital Malawi</em></h2>
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <p>
+        <strong>Nohaata Seven</strong>, known online as <strong>Hatsa Vii</strong>, is a Malawian software engineer, entrepreneur, and artist from Blantyre — now based in Lilongwe, where he is reshaping the country's financial infrastructure.
+      </p>
+      <p>
+        At just 23 years old, he co-founded <strong>PayChangu</strong> alongside Morgan Tembo, building it from a bold idea into Malawi's most recognized payment gateway — integrating Airtel Money, TNM Mpamba, bank transfers, Visa and Mastercard into one seamless API used by over 4,000 businesses.
+      </p>
+      <p>
+        Beyond fintech, Nohaata is also the mind behind <strong>ChanguFood</strong>, a food delivery platform connecting restaurants and customers across Malawi, and <strong>Ulinzinga</strong>, a creator monetization platform. Outside tech, he is a rapper who has collaborated with prominent Malawian artists since 2015.
+      </p>
+    </div>
+    <div class="about-facts">
+      <div class="fact-row">
+        <span class="fact-key">Full Name</span>
+        <span class="fact-val">Nohaata Seven</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-key">Online Handle</span>
+        <span class="fact-val">@hatsa.vii / @HatsaVii</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-key">Based In</span>
+        <span class="fact-val">Lilongwe, Malawi</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-key">Role</span>
+        <span class="fact-val">Founder & CTO, PayChangu</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-key">Other Ventures</span>
+        <span class="fact-val">ChanguFood, Ulinzinga, The Seven Suites</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-key">Music</span>
+        <span class="fact-val">Hatsa Vii — Rapper since 2015</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-key">Work Email</span>
+        <span class="fact-val"><a href="mailto:nohaata@paychangu.com">nohaata@paychangu.com</a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VENTURES -->
+<section class="ventures" id="ventures">
+  <div class="section-label">Ventures</div>
+  <h2>Building the <em>ecosystem</em></h2>
+  <div class="ventures-grid reveal">
+    <div class="venture-card">
+      <div class="venture-num">01</div>
+      <div class="venture-name">PayChangu</div>
+      <p class="venture-desc">
+        Malawi's leading payment gateway — unifying Airtel Money, TNM Mpamba, bank transfers, and card payments into a single developer-friendly API. PSP licensed by the Reserve Bank of Malawi. Powers 4,000+ businesses.
+      </p>
+      <a href="https://paychangu.com" target="_blank" class="venture-link">
+        paychangu.com →
+      </a>
+    </div>
+    <div class="venture-card">
+      <div class="venture-num">02</div>
+      <div class="venture-name">ChanguFood</div>
+      <p class="venture-desc">
+        A homegrown food delivery platform connecting customers with restaurants across Malawi — from established chains to hidden-gem kitchens. Payments powered by PayChangu with real-time order tracking.
+      </p>
+      <a href="#" class="venture-link">
+        changu.app →
+      </a>
+    </div>
+    <div class="venture-card">
+      <div class="venture-num">03</div>
+      <div class="venture-name">Ulinzinga</div>
+      <p class="venture-desc">
+        A creator content and monetization platform built for Malawian digital creators. Enables fans to support creators directly — bridging content and commerce in the local digital economy.
+      </p>
+      <a href="https://ulinzinga.com/hatsavii" target="_blank" class="venture-link">
+        ulinzinga.com →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- MILESTONES -->
+<section id="milestones">
+  <div class="section-label">Journey</div>
+  <h2>From code to <em>infrastructure</em></h2>
+  <div class="milestones-inner reveal">
+    <div class="milestone">
+      <div class="milestone-year">2015</div>
+      <div class="milestone-line"></div>
+      <div class="milestone-body">
+        <div class="milestone-title">Music Beginnings — Hatsa Vii</div>
+        <p class="milestone-text">Started rapping in Blantyre, collaborating with artists like Charley Bucci and Waxy Kay, building a creative foundation that would run parallel to his tech journey.</p>
+      </div>
+    </div>
+    <div class="milestone">
+      <div class="milestone-year">2021</div>
+      <div class="milestone-line"></div>
+      <div class="milestone-body">
+        <div class="milestone-title">PayChangu Founded</div>
+        <p class="milestone-text">Co-founded PayChangu with Morgan Tembo, with the vision of building payment rails for Malawi's growing digital economy. Integrated Airtel Money and TNM Mpamba from day one.</p>
+      </div>
+    </div>
+    <div class="milestone">
+      <div class="milestone-year">2024</div>
+      <div class="milestone-line"></div>
+      <div class="milestone-body">
+        <div class="milestone-title">PSP License Granted</div>
+        <p class="milestone-text">PayChangu receives its Payment Service Provider license from the Reserve Bank of Malawi — a landmark moment validating years of building. ChanguFood also launches this year.</p>
+      </div>
+    </div>
+    <div class="milestone">
+      <div class="milestone-year">2025</div>
+      <div class="milestone-line"></div>
+      <div class="milestone-body">
+        <div class="milestone-title">Malawi's First Instant Bank Transfer API</div>
+        <p class="milestone-text">Partnership with Centenary Bank Malawi makes PayChangu the first provider to offer a real-time bank transfer API in the country — cutting settlement from days to seconds for 4,000+ merchants.</p>
+      </div>
+    </div>
+    <div class="milestone">
+      <div class="milestone-year">Now</div>
+      <div class="milestone-line"></div>
+      <div class="milestone-body">
+        <div class="milestone-title">Scaling Across Southern Africa</div>
+        <p class="milestone-text">With international investors watching, Nohaata and the PayChangu team are expanding the platform as a model for digital payment inclusion across the region.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section class="music" id="music">
+  <div class="section-label">Music</div>
+  <h2>Hatsa Vii — <em>the artist</em></h2>
+  <div class="music-inner reveal">
+    <div class="music-text">
+      <p>
+        Long before PayChangu became a household name in Malawian fintech, <strong>Nohaata Seven was Hatsa Vii</strong> — a rapper from Blantyre carving his name in the local hip-hop scene.
+      </p>
+      <p>
+        Starting in 2015, he collaborated with prominent Malawian artists, building a sound that blends street authenticity with creative ambition. His music journey runs parallel to his tech ventures — two expressions of the same relentless drive to create.
+      </p>
+      <p>
+        Follow him on TikTok <strong>@hasta_vii</strong> and across socials as <strong>@hatsa.vii</strong> for music, life updates, and glimpses behind the PayChangu story.
+      </p>
+    </div>
+    <div class="music-tracks">
+      <div class="track">
+        <div class="track-info">
+          <div class="track-title">Ndampeza ft. Gwamba</div>
+          <div class="track-sub">2025 · YouTube</div>
+        </div>
+        <a href="https://youtu.be/XXeo3UgUkoQ" target="_blank" style="cursor:none;">
+          <div class="track-play">
+            <svg width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6V1z"/></svg>
+          </div>
+        </a>
+      </div>
+      <div class="track">
+        <div class="track-info">
+          <div class="track-title">no. 22 ft. Nathaniel Chaluchalu</div>
+          <div class="track-sub">Prod. OV6 · LinkedIn Drop</div>
+        </div>
+        <div class="track-play">
+          <svg width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6V1z"/></svg>
+        </div>
+      </div>
+      <div class="track">
+        <div class="track-info">
+          <div class="track-title">Collab w/ Charley Bucci & Waxy Kay</div>
+          <div class="track-sub">Early catalogue — 2015+</div>
+        </div>
+        <div class="track-play">
+          <svg width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6V1z"/></svg>
+        </div>
+      </div>
+      <div class="track">
+        <div class="track-info">
+          <div class="track-title">Hire Africa Podcast — Episode 6</div>
+          <div class="track-sub">Interview · YouTube · May 2025</div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=ZjcF4lLqkis" target="_blank" style="cursor:none;">
+          <div class="track-play">
+            <svg width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6V1z"/></svg>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONNECT -->
+<section id="connect">
+  <div class="section-label">Connect</div>
+  <h2>Find <em>Nohaata</em> online</h2>
+  <div class="connect-inner reveal">
+    <a href="https://x.com/hatsavii" target="_blank" class="connect-card">
+      <div class="connect-icon">𝕏</div>
+      <div class="connect-platform">X / Twitter</div>
+      <div class="connect-handle">@HatsaVii · 8K+ followers</div>
+      <div class="connect-arrow">Follow →</div>
+    </a>
+    <a href="https://www.instagram.com/hatsa.vii/" target="_blank" class="connect-card">
+      <div class="connect-icon">◈</div>
+      <div class="connect-platform">Instagram</div>
+      <div class="connect-handle">@hatsa.vii · 9K+ followers</div>
+      <div class="connect-arrow">Follow →</div>
+    </a>
+    <a href="https://www.facebook.com/hatsa.vii/" target="_blank" class="connect-card">
+      <div class="connect-icon">f</div>
+      <div class="connect-platform">Facebook</div>
+      <div class="connect-handle">hatsa.vii · 8K+ likes</div>
+      <div class="connect-arrow">Follow →</div>
+    </a>
+    <a href="https://www.linkedin.com/in/nohaata-seven-839438167/" target="_blank" class="connect-card">
+      <div class="connect-icon">in</div>
+      <div class="connect-platform">LinkedIn</div>
+      <div class="connect-handle">Nohaata Seven · 500+ connections</div>
+      <div class="connect-arrow">Connect →</div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 Nohaata Seven — Lilongwe, Malawi</div>
+  <div><a href="mailto:nohaata@paychangu.com">nohaata@paychangu.com</a></div>
+  <div><a href="https://paychangu.com" target="_blank">paychangu.com ↗</a></div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = -100, my = -100, rx = -100, ry = -100;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animCursor() {
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  })();
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
